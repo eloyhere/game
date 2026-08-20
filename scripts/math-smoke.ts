@@ -452,14 +452,15 @@ console.log('Timestamp:');
   check('nextDay 进位到次?', nextDay.timestamp.day === 9303n && nextDay.timestamp.nano === NANOS_PER_DAY / 2n);
   const nextHour = stamp.nextHour();
   check('nextHour +1 小时', nextHour.timestamp.nano === stamp.nano + 3600000000000n);
-  check('String() 转换含天?', typeof String(stamp) === 'string' && String(stamp).includes('?'));
+  check('String() 转换含天?', typeof String(stamp) === 'string' && String(stamp).includes('天'));
   check('BigInt() 转换 = 总纳?', BigInt(stamp) === stamp.totalNanoseconds());
   check('Number() 转换为数?', typeof Number(stamp) === 'number');
   const rebuilt = createTimestampFromNanoseconds(9302n * NANOS_PER_DAY + NANOS_PER_DAY / 2n + 5n);
   check('createTimestampFromNanoseconds 还原', rebuilt.day === 9302n && rebuilt.nano === NANOS_PER_DAY / 2n + 5n);
   const clock = new Clock();
   clock.speed = 120;
-  clock.advance(1 / 120); // 加??120× ??1 真实??= 1 游戏??  check('Clock.advance ??speed 加?', clock.timestamp.nano === NANOS_PER_DAY / 2n + NANOS_PER_SECOND);
+  clock.advance(1 / 120); // 加??120× ??1 真实??= 1 游戏??
+  check('Clock.advance ??speed 加?', clock.timestamp.nano === NANOS_PER_DAY / 2n + NANOS_PER_SECOND);
   check('Clock.phase ??0..1', clock.phase > 0 && clock.phase < 1);
   check('Clock.days 为浮点天?', typeof clock.days === 'number' && clock.days > 9303);
   clock.setTimestamp(new Timestamp(9400n, BigInt(Math.round(6 * 3600e9))));
@@ -663,7 +664,7 @@ console.log('历法:');
   const monthOfLichun = calendar.lunarMonth(new Timestamp(9167n + 12n, NANOS_PER_DAY / 2n));
   check('立春所在月为正月（寅月?', monthOfLichun.number === 1, monthOfLichun.name);
   // 概念能量 = similarity 十二基准总和之实部（原始和，禁止 max/平均；负??= ????绝）
-  const grassSpring = calendar.conceptEnergy('?', noonJune);
+  const grassSpring = calendar.conceptEnergy('草', noonJune);
   const noonScores = calendar.stemScores(noonJune);
   check(
     '草能??= 自洽度原始和（乙?',
@@ -672,12 +673,12 @@ console.log('历法:');
   );
   check(
     '树能??= 自洽度原始和（甲?',
-    Math.abs(calendar.conceptEnergy('?', noonJune) - noonScores.similarity[0].real) < 1e-12,
-    `p=${calendar.conceptEnergy('?', noonJune).toFixed(3)}`,
+    Math.abs(calendar.conceptEnergy('树', noonJune) - noonScores.similarity[0].real) < 1e-12,
+    `p=${calendar.conceptEnergy('树', noonJune).toFixed(3)}`,
   );
   check(
     '能量为原始和（∈ [??2,12]，负??= ??绝；禁止 max/平均?',
-    grassSpring >= -12 && grassSpring <= 12 && calendar.conceptEnergy('?', noonJune) <= 12,
+    grassSpring >= -12 && grassSpring <= 12 && calendar.conceptEnergy('树', noonJune) <= 12,
     `p=${grassSpring.toFixed(3)}`,
   );
   check(
@@ -686,7 +687,7 @@ console.log('历法:');
   );
   check(
     '雷与树同源（甲：在天为雷、在地为树）',
-    Math.abs(calendar.conceptEnergy('??, noonJune) - calendar.conceptEnergy('??, noonJune)) < 1e-9,
+    Math.abs(calendar.conceptEnergy('雷', noonJune) - calendar.conceptEnergy('树', noonJune)) < 1e-9,
   );
   check('当地节气：立春日为「立春?', calendar.solarTerm(lichun).name === '立春', calendar.solarTerm(lichun).name);
   // 经度算子拆分：经度只作时差偏移（日算子），不影响节气（年算子为全球太阳黄??+ 纬度缩放?
@@ -702,7 +703,8 @@ console.log('历法:');
     `Δ=${(termAngleBefore - termAngleAfter).toFixed(6)} name=${termNameBefore}`,
   );
   // 雷暴/暴雨等级??..3，无除法阈值分级）：S.real ??0 ??0；强??= real + |imaginary|：≥10 ??3、≥6 ??2、≥2 ?1
-  const thunderLevel = calendar.stormLevel(0, noonJune); // ??= ??  const rainLevel = calendar.stormLevel(9, noonJune); // ??= ?
+  const thunderLevel = calendar.stormLevel(0, noonJune); // ??= ??
+  const rainLevel = calendar.stormLevel(9, noonJune); // ??= ?
   const thunderSimilarity = noonScores.similarity[0];
   const thunderStrength = thunderSimilarity.real + Math.abs(thunderSimilarity.imaginary);
   const expectedLevel = thunderSimilarity.real <= 0
@@ -835,7 +837,8 @@ console.log('历法:');
   check('农历时辰：正??= 午时', noonLunar.hourName === '午时', noonLunar.hourName);
   const lunar2026 = calendar.lunarDate(new Timestamp(9668n, NANOS_PER_DAY / 2n)); // 2026-06-21
   check('农历年：2026 = 4723（黄帝纪年）', lunar2026.yearNumber === 4723, `year=${lunar2026.yearNumber}`);
-  // ??= 戊（土）：能??= 戊天干相位对十二基准 similarity 总和的实部（原始和，禁止 max/平均??  const mountainSummer = calendar.conceptEnergy('??, noonJune);
+  // ??= 戊（土）：能??= 戊天干相位对十二基准 similarity 总和的实部（原始和，禁止 max/平均??
+  const mountainSummer = calendar.conceptEnergy('山', noonJune);
   check(
     '山能??= 自洽度原始和（戊?',
     Math.abs(mountainSummer - noonScores.similarity[4].real) < 1e-12,
@@ -854,21 +857,21 @@ console.log('易经:');
     Hexagrams, HexagramNames,
   } = await import('../src/mathematics/itsing');
   check('太极为无极（Unary 周期 1?', Unary.at(0).toLabel() === '无极' && UnaryNames[0] === '无极');
-  check('阴阳排序（阳·阴）', Binary.at(0).toLabel() === '?? && BinaryNames[1] === '??);
-  check('三才排序（天·人·地??, TernaryNames.join('') === '天人??);
+  check('阴阳排序（阳·阴）', Binary.at(0).toLabel() === '阳' && BinaryNames[1] === '阴');
+  check('三才排序（天·人·地?', TernaryNames.join('') === '天人地');
   check('四象排序（少阳·老阳·少阴·老阴?', QuaternaryNames.join('') === '少阳老阳少阴老阴');
   check('四象配灵兽（青龙…玄武）', QuaternaryBeasts[0] === '青龙' && QuaternaryBeasts[3] === '玄武');
-  check('五行排序（木火土金水??, QuinaryNames.join('') === '木火土金??);
+  check('五行排序（木火土金水?', QuinaryNames.join('') === '木火土金水');
   check('八卦排序（震巽艮离乾坤兑坎）', OctonaryNames.join('') === '震巽艮离乾坤兑坎');
   check(
     '??= 天干??0° / ??= 180°',
     Trunks.at(0).argument() === 0 && Math.abs(Trunks.at(5).argument() - Math.PI) < 1e-9,
   );
-  check('地支排序（寅起丑止）', Branches.at(0).toLabel() === '?? && BranchNames[11] === '??);
+  check('地支排序（寅起丑止）', Branches.at(0).toLabel() === '寅' && BranchNames[11] === '丑');
   check('节气轮排序（立春起大寒止?', Climates.at(0).toLabel() === '立春' && ClimateNames[23] === '大寒');
   check(
     '纳音排序（甲寅大溪水起、癸丑桑柘木止）',
-    Nayins.at(0).toLabel() === '大溪?? && Nayins.at(29).toLabel() === '桑柘??,
+    Nayins.at(0).toLabel() === '大溪水' && Nayins.at(29).toLabel() === '桑柘木',
   );
   check(
     '干支排序（甲寅起癸丑止；4=戊午 / 51=乙巳?',
@@ -890,8 +893,7 @@ console.log('易经:');
     '节气轮角度：立春 0° / 春分 π/4',
     Climates.at(0).argument() === 0 && Math.abs(Climates.at(3).argument() - Math.PI / 4) < 1e-12,
   );
-  // 相位投影语义??Boundary.similarity 承载（单位复数）：同??real=1、反??real=??、正?
-imag=±1
+  // 相位投影语义??Boundary.similarity 承载（单位复数）：同??real=1、反??real=??、正?imag=±1
   const jiaBoundary = Trunks.at(0).toBoundary();
   check(
     'Boundary 相位投影：同??real=1 / 反相 real=??',
@@ -944,12 +946,12 @@ imag=±1
 console.log('周期??');
 {
   const { Cycle, Boundary } = await import('../src/mathematics/itsing');
-  const stems = new Cycle(0, ['??, '??, '??, '??, '??, '??, '??, '??, '??, '??], '天干');
+  const stems = new Cycle(0, ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'], '天干');
   check('Cycle 符号标识（Symbol.for?', stems.Cycle === Symbol.for('Cycle'));
-  check('Cycle 回卷??2 ??2 / -1 ??末位??, stems.at(12).toIndex() === 2 && stems.at(-1).toLabel() === '??);
-  check('Cycle at/toLabel/argument（只读不改自身）', stems.at(3).toLabel() === '?'
+  check('Cycle 回卷??2 ??2 / -1 ??末位?', stems.at(12).toIndex() === 2 && stems.at(-1).toLabel() === '癸');
+  check('Cycle at/toLabel/argument（只读不改自身）', stems.at(3).toLabel() === '丁'
     && closeEnough(stems.at(3).argument(), (2 * Math.PI * 3) / 10, 1e-12) && stems.toIndex() === 0);
-  const halfCycle = new Cycle(1, ['??, '??], '');
+  const halfCycle = new Cycle(1, ['?', '?'], '');
   check('Cycle.toComplex = 单位圆方向（1/2 周期 ?????',
     closeEnough(halfCycle.toComplex().real, -1, 1e-9) && closeEnough(halfCycle.toComplex().imaginary, 0, 1e-9));
   check('next/previous 默认步长 1', stems.next().toIndex() === 1 && stems.previous().toIndex() === 9);
@@ -969,8 +971,8 @@ console.log('周期??');
     closeEnough(boundary.tendency([stems.at(2).toBoundary(), stems.at(2).toBoundary()]).real, 2, 1e-12));
   check('Boundary.project（自身投??= 自身?',
     closeEnough(boundary.project(stems.at(2).toBoundary()).real, Math.cos((2 * Math.PI * 2) / 10), 1e-12));
-  check('Boundary.resample 跨周期（2 ??0??, BigInt(boundary.resample(new Cycle(0, ['?', '??], ''))) === 0n);
-  check('toPrimitive（Cycle bigint/string??, BigInt(stems.at(4)) === 4n && String(stems.at(1)) === '??);
+  check('Boundary.resample 跨周期（2 ??0?', BigInt(boundary.resample(new Cycle(0, ['?', '?'], ''))) === 0n);
+  check('toPrimitive（Cycle bigint/string?', BigInt(stems.at(4)) === 4n && String(stems.at(1)) === '乙');
 }
 
 /* ---------- 黎曼季节函数（年结构??---------- */
@@ -1469,8 +1471,7 @@ console.log('纬度生物群落:');
     return maximum;
   };
 
-  // 纬度 70° ??北极群落：全部树??= 单锥变体（球冠网格缩为不可见），?
-Task 高优先级重建
+  // 纬度 70° ??北极群落：全部树??= 单锥变体（球冠网格缩为不可见），?Task 高优先级重建
   const trees = new Tree(mountain, { count: 40, task });
   trees.update(0.016, 0, 1, lightDirection, cameraPosition, 1, (void 0), { latitudeDegrees: 70, wetness: 1 });
   await new Promise((resolve) => setTimeout(resolve, 200));
@@ -1493,5 +1494,5 @@ Task 高优先级重建
   check('极地草叶短（y 尺度 0.35..0.65?', grassMatrix[5] >= 0.35 && grassMatrix[5] <= 0.65, `scaleY=${grassMatrix[5].toFixed(3)}`);
 }
 
-console.log(failures === 0 ? '\n全部通过 ?' : `\n${failures} 项失??✗`);
+console.log(failures === 0 ? '\n全部通过 ✓' : `\n${failures} 项失??✗`);
 process.exit(failures === 0 ? 0 : 1);
