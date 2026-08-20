@@ -1,0 +1,641 @@
+/* 周期数学 · 界面样式 —— 明亮轻快主题 + 自定义滚动条 */
+:root {
+  --accent: #2f86d8;
+  --accent-strong: #1f6fbe;
+  --accent-soft: #e8f3fc;
+  --panel: rgba(255, 255, 255, 0.88);
+  --panel-border: rgba(47, 134, 216, 0.28);
+  --text: #22303e;
+  --text-soft: #5a7188;
+  --shadow: 0 6px 26px rgba(47, 134, 216, 0.16);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #eef4fa;
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: var(--text);
+}
+
+/* ---------- 自定义滚动条（覆盖默认样式） ---------- */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #a8ccf0, #7fb3e8);
+  border-radius: 6px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #8fb9e8, #5f9fd8);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #7fb3e8 rgba(255, 255, 255, 0.6);
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+}
+
+#view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* 防止触屏拖拽滑杆时浏览器手势滚动取消指针流（pointercancel） */
+  touch-action: none;
+}
+
+/* Three.js 全屏仪表盘画布（透明、不拦截指针） */
+#ui-view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  touch-action: none;
+  z-index: 2;
+}
+
+/* 设置面板 · 时间调节（三种历法） */
+.time-group {
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin: 8px 0;
+}
+
+.time-group legend {
+  font-size: 12px;
+  color: #8fa3bd;
+  padding: 0 4px;
+}
+
+.time-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.time-inputs label {
+  font-size: 12px;
+  color: #8fa3bd;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.time-inputs input[type="number"] {
+  width: 56px;
+}
+
+.time-inputs select {
+  max-width: 84px;
+}
+
+.row-inline {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---------- 左上角按钮簇（Google Material Symbols 图标） ---------- */
+#corner-buttons {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  gap: 10px;
+}
+
+.icon-button {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 50%;
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+  color: var(--accent-strong);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.icon-button:hover {
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 顶部历法 HUD（chrono / 农历 / 干支） ---------- */
+#hud-calendar {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+  text-align: center;
+  user-select: none;
+  pointer-events: none;
+}
+
+.hud-calendar-row {
+  font-size: 12px;
+  color: var(--text-soft);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.hud-calendar-row:first-child {
+  font-size: 13px;
+  color: var(--text);
+}
+
+.hud-calendar-ganzhi {
+  color: var(--text-soft);
+}
+
+.hud-calendar-term {
+  color: var(--text-soft);
+}
+
+/* 10 天干概率条：与顶部时间栏同款样式 */
+#hud-stems {
+  position: absolute;
+  top: 138px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+  font-size: 11px;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  text-align: center;
+  user-select: none;
+  pointer-events: none;
+  z-index: 3;
+}
+
+#hud-stems .stem-value {
+  margin: 0 4px;
+  white-space: nowrap;
+}
+
+/* z-index：时间栏盖在 Three.js 仪表盘画布之上 */
+#hud-calendar {
+  z-index: 3;
+}
+
+/* ---------- 主 HUD（仅操作提示） ---------- */
+#hud {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  padding: 12px 16px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+  user-select: none;
+}
+
+.hud-title {
+  font-size: 15px;
+  letter-spacing: 2px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.hud-sub {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--accent);
+  opacity: 0.85;
+}
+
+.hud-keys {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+#resume-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  color: var(--accent-strong);
+  user-select: none;
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+/* ---------- 按钮与表单控件 ---------- */
+.btn {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn:hover {
+  background: #d6e8f8;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 7px;
+}
+
+.icon-btn .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.btn.danger {
+  border-color: rgba(220, 120, 90, 0.45);
+  color: #c05a38;
+  background: #fdf1ec;
+}
+
+.btn.danger:hover {
+  background: #fbe4da;
+}
+
+/* ---------- 开场覆盖层 ---------- */
+#overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #5f9fd8 0%, #9ec8ea 40%, #d8ebf8 75%, #bcd9a8 100%);
+  cursor: pointer;
+}
+
+.overlay-card {
+  text-align: center;
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(40, 90, 140, 0.35);
+}
+
+.overlay-card h1 {
+  font-size: 46px;
+  letter-spacing: 18px;
+  margin: 0;
+}
+
+.overlay-sub {
+  letter-spacing: 6px;
+  opacity: 0.9;
+}
+
+.overlay-hint {
+  margin-top: 26px;
+  font-size: 15px;
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---------- 设置面板（明亮玻璃） ---------- */
+.panel {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 340px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.panel-title {
+  font-size: 16px;
+  letter-spacing: 4px;
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.panel section {
+  margin: 12px 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(47, 134, 216, 0.16);
+}
+
+.panel h3 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 8px 0;
+  font-size: 13px;
+}
+
+.row input[type='range'] {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+.row input[type='checkbox'] {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.radio-group {
+  display: flex;
+  gap: 10px;
+}
+
+.radio-group label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.radio-group input[type='radio'] {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.row output {
+  min-width: 46px;
+  text-align: right;
+  color: var(--accent-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  font-size: 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: var(--accent);
+}
+
+.note {
+  font-size: 11px;
+  color: var(--text-soft);
+  margin: 6px 0;
+  line-height: 1.5;
+}
+
+.ganzhi-line {
+  font-size: 12px;
+  color: var(--accent-strong);
+  text-align: center;
+  margin: 2px 0 6px;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+#compass-scores {
+  margin: 2px 0 4px;
+}
+
+#compass-score-canvas {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+}
+
+.compass-score-legend {
+  font-size: 10px;
+  color: var(--text-soft);
+  text-align: center;
+  margin: 2px 0 4px;
+}
+
+.diag-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  padding: 3px 0;
+  border-bottom: 1px dashed rgba(47, 134, 216, 0.18);
+}
+
+.diag-val {
+  color: var(--accent-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.panel footer {
+  margin-top: 10px;
+  text-align: right;
+}
+
+/* ---------- 罗盘面板 ---------- */
+.compass-panel {
+  left: 50%;
+  right: auto;
+  top: 60px;
+  transform: translateX(-50%);
+  width: 820px;
+  max-width: calc(100vw - 32px);
+}
+
+#compass-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.compass-card {
+  background: rgba(47, 134, 216, 0.06);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 6px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.compass-card:hover {
+  background: var(--accent-soft);
+}
+
+.compass-card.selected {
+  border-color: var(--accent);
+  background: rgba(47, 134, 216, 0.14);
+}
+
+.compass-card canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.compass-card span {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-soft);
+}
+
+#compass-detail {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(47, 134, 216, 0.16);
+}
+
+#compass-main {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.editor-title {
+  margin: 10px 0 6px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--accent-strong);
+}
+
+.editor-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px dashed rgba(47, 134, 216, 0.18);
+}
+
+.layer-label {
+  min-width: 40px;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.editor-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-soft);
+}
+
+.editor-field input[type='range'] {
+  width: 92px;
+  accent-color: var(--accent);
+}
+
+.editor-field output {
+  min-width: 34px;
+  color: var(--accent-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.compass-actions {
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+}
