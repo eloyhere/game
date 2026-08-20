@@ -125,6 +125,11 @@ const updateResumeHint = (): void => {
 startOverlay.addEventListener('click', () => pipeline.canvas.requestPointerLock());
 
 window.addEventListener('keydown', (event) => {
+  // 任一窗口打开期间屏蔽其它按键：仅对话框原生 ESC 与右上角关闭按钮有效
+  if (anyPanelOpen()) {
+    keys.clear();
+    return;
+  }
   if (event.code === 'Backquote') {
     event.preventDefault();
     dashboardOverlay.toggleSettingsPanel();

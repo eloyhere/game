@@ -297,6 +297,14 @@ export class AsterSystem {
   readonly group = new THREE.Group();
   readonly sunDirection = new THREE.Vector3(0, 0.8, 0.3).normalize();
   readonly moonDirection = new THREE.Vector3();
+  /** 世界场景（近地雾 FogExp2 挂载目标） */
+  private scene: THREE.Scene | null = null;
+  private fog: THREE.FogExp2 | null = null;
+
+  /** 注入世界场景：用于把己·云雾天气事件渲染为近地雾 */
+  setScene(scene: THREE.Scene): void {
+    this.scene = scene;
+  }
   /** 玩家纬度（度，北纬为正） */
   latitudeDegrees = 30;
   /** 玩家经度（度，东经为正） */
@@ -647,6 +655,24 @@ export class AsterSystem {
       .multiply(this.tintColor)
       .multiplyScalar(brightness)
       .lerp(OVERCAST_PALETTE.horizon, 0.55 * overcastAmount);
+
+    // 近地雾（己·云雾天气事件 → FogExp2）：颜色取天顶/地平混合，密度随雾量；
+    // 雾量过低时移除场景雾
+    const fogAmount = Math.min(1, Math.max(0, atmosphere.fogAmount ?? 0));
+    if (this.scene) {
+      if (fogAmount > 0.02) {
+        if (!this.fog) {
+          this.fog = new THREE.FogExp2(0xcfe0f0, 0);
+          this.scene.fog = this.fog;
+        }
+        this.fog.color.copy(this.skyHorizonColor).lerp(this.skyZenithColor, 0.35);
+        this.fog.density = 0.012 + 0.06 * fogAmount;
+      } else if (this.scene.fog) {
+        this.scene.fog = null;
+        this.fog = null;
+      }
+    }
+
     this.sky.update({
       zenithColor: this.skyZenithColor,
       horizonColor: this.skyHorizonColor,

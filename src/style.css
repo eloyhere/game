@@ -14,6 +14,19 @@
   box-sizing: border-box;
 }
 
+/* 非输入框一律禁止选中（输入框保留默认可选中/可编辑） */
+* {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea,
+select {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
 html,
 body {
   margin: 0;
@@ -70,18 +83,6 @@ body {
   display: block;
   /* 防止触屏拖拽滑杆时浏览器手势滚动取消指针流（pointercancel） */
   touch-action: none;
-}
-
-/* Three.js 全屏仪表盘画布（透明、不拦截指针） */
-#ui-view {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  pointer-events: none;
-  touch-action: none;
-  z-index: 2;
 }
 
 /* 设置面板 · 时间调节（三种历法） */
@@ -638,4 +639,97 @@ body {
   margin-top: 10px;
   display: flex;
   gap: 10px;
+}
+
+/* ---------- 全屏窗口（<dialog> + CSS，占满整个屏幕） ---------- */
+dialog.app-dialog {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  border: none;
+  padding: 0;
+  background: transparent;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+}
+
+dialog.app-dialog::backdrop {
+  background: rgba(15, 30, 50, 0.35);
+}
+
+dialog.app-dialog .panel {
+  position: static;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow-y: auto;
+}
+
+dialog.app-dialog .settings-panel,
+dialog.app-dialog .time-panel,
+dialog.app-dialog .compass-panel {
+  width: 100%;
+  max-width: none;
+}
+
+dialog.app-dialog .compass-panel {
+  left: auto;
+  right: auto;
+  top: auto;
+  transform: none;
+}
+
+/* ---------- 周转圆分组（HTML 版） ---------- */
+#chain-backdrop {
+  position: absolute;
+  left: 14px;
+  top: 150px;
+  width: 340px;
+  height: 512px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+
+#chain-group {
+  position: absolute;
+  left: 14px;
+  top: 150px;
+  width: 340px;
+  height: 512px;
+  display: grid;
+  grid-template-columns: repeat(2, 158px);
+  grid-auto-rows: 92px;
+  gap: 8px;
+  padding: 14px;
+  pointer-events: none;
+}
+
+.chain-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.chain-box canvas {
+  width: 158px;
+  height: 92px;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.chain-box span {
+  font-size: 11px;
+  color: var(--text-soft);
 }

@@ -81,6 +81,7 @@ export class World {
     this.scene.add(this.plants.group, this.trees.group, this.flowers.group);
 
     this.asterSystem = new AsterSystem();
+    this.asterSystem.setScene(this.scene);
     this.scene.add(this.asterSystem.group);
     this.calendar = new Calendar(this.asterSystem);
 
