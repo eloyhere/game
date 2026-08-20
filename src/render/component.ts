@@ -1109,7 +1109,7 @@ export class IconView extends View {
   private size: number;
   private mesh: THREE.Mesh | null = null;
 
-  constructor(glyph: string, color: string | number = MaterialColors.primaryStrong, size = 18) {
+  constructor(glyph: string, color: string | number = 'transparent', size = 18) {
     super();
     this.glyph = glyph;
     this.color = color;
@@ -1348,13 +1348,15 @@ export class BackgroundView extends View {
 
   protected override build(_host: HostContext): void {
     const {
-      color = MaterialColors.panel,
+      color = (void 0),
       radius = 0,
       borderWidth = 0,
       borderColor = MaterialColors.borderSolid,
       opacity = 1,
       shadow,
     } = this.options;
+    // 未设置颜色 → 背景为透明色（默认规则）
+    const hasColor = color !== (void 0);
     if (shadow) {
       const shadowMesh = new THREE.Mesh(
         roundedRectGeometry(Math.max(this.width, 1), Math.max(this.height, 1), radius),
@@ -1378,7 +1380,7 @@ export class BackgroundView extends View {
         Math.max(this.height - borderWidth * 2, 1),
         Math.max(0, radius - borderWidth),
       ),
-      uiMaterial(this.imageTexture ? 0xffffff : color, opacity),
+      uiMaterial(hasColor && !this.imageTexture ? (color as number | string) : 0xffffff, hasColor ? opacity : 0),
     );
     if (this.imageTexture) {
       (this.fillMesh.material as THREE.MeshBasicMaterial).map = this.imageTexture;
@@ -1472,7 +1474,9 @@ export class ForegroundView extends View {
   }
 
   protected override build(host: HostContext): void {
-    const { text, icon, color = MaterialColors.text, fontSize = 13, iconSize = 18 } = this.options;
+    const { text, icon, color = (void 0), fontSize = 13, iconSize = 18 } = this.options;
+    // 未设置颜色 → 前景为透明色（默认规则）
+    const colorString = color === (void 0) ? 'rgba(0,0,0,0)' : colorToCss(color);
     if (this.imageTexture) {
       this.mesh = new THREE.Mesh(
         new THREE.PlaneGeometry(Math.max(this.width, 1), Math.max(this.height, 1)),
@@ -1481,7 +1485,7 @@ export class ForegroundView extends View {
       this.mesh.name = 'foreground-image';
       this.node.add(this.mesh);
     } else if (icon) {
-      const texture = host.iconFactory(icon, colorToCss(color));
+      const texture = host.iconFactory(icon, colorString);
       this.mesh = new THREE.Mesh(
         new THREE.PlaneGeometry(Math.max(this.width || iconSize, 1), Math.max(this.height || iconSize, 1)),
         new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthTest: false, depthWrite: false }),
@@ -1489,7 +1493,7 @@ export class ForegroundView extends View {
       this.mesh.name = 'foreground-icon';
       this.node.add(this.mesh);
     } else if (text) {
-      this.handle = host.texts.create(text, fontSize, color, 'center', 'middle');
+      this.handle = host.texts.create(text, fontSize, colorString, 'center', 'middle');
       this.node.add(this.handle.node);
     }
   }
