@@ -80,7 +80,7 @@ export interface TerrainMaterialOptions {
   fogFarDistance: number;
 }
 
-export function createTerrainMaterial(options: TerrainMaterialOptions): THREE.ShaderMaterial {
+export const createTerrainMaterial = (options: TerrainMaterialOptions): THREE.ShaderMaterial => {
   return new THREE.ShaderMaterial({
     uniforms: {
       uElevationEnergy: { value: 1 },
@@ -131,7 +131,7 @@ export interface VegetationMaterialOptions {
 }
 
 /** 不透明植被（草/树干/花），实例属性 aColor/aParams，几何属性 aGeometryColor */
-export function createVegetationMaterial(options: VegetationMaterialOptions): THREE.ShaderMaterial {
+export const createVegetationMaterial = (options: VegetationMaterialOptions): THREE.ShaderMaterial => {
   return new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
@@ -162,7 +162,7 @@ export interface CanopyMaterialOptions extends VegetationMaterialOptions {
 }
 
 /** 树冠（贴图 cutout，alphaTest），实例属性 aColor/aParams */
-export function createCanopyMaterial(options: CanopyMaterialOptions): THREE.ShaderMaterial {
+export const createCanopyMaterial = (options: CanopyMaterialOptions): THREE.ShaderMaterial => {
   return new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
@@ -187,7 +187,7 @@ export interface MoonMaterialOptions {
   sunDirection: THREE.Vector3;
 }
 
-export function createMoonMaterial(options: MoonMaterialOptions): THREE.ShaderMaterial {
+export const createMoonMaterial = (options: MoonMaterialOptions): THREE.ShaderMaterial => {
   return new THREE.ShaderMaterial({
     uniforms: {
       uSunDirection: { value: options.sunDirection.clone() },
@@ -203,7 +203,7 @@ export interface IlluminatedMaterialOptions {
   surfaceColor: THREE.ColorRepresentation;
 }
 
-export function createIlluminatedMaterial(options: IlluminatedMaterialOptions): THREE.ShaderMaterial {
+export const createIlluminatedMaterial = (options: IlluminatedMaterialOptions): THREE.ShaderMaterial => {
   return new THREE.ShaderMaterial({
     uniforms: {
       uLightPosition: { value: options.lightPosition.clone() },
@@ -220,7 +220,7 @@ export interface GodRayMaterialOptions {
 }
 
 /** 丁达尔光束（软边竖面 + 顶点权重 + 加色混合；强度经 uOpacity 全局调制） */
-export function createGodRayMaterial(options: GodRayMaterialOptions): THREE.ShaderMaterial {
+export const createGodRayMaterial = (options: GodRayMaterialOptions): THREE.ShaderMaterial => {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -241,7 +241,7 @@ export interface SparkleMaterialOptions {
 }
 
 /** 闪烁粒子（星星/露珠通用：点精灵 + 相位闪烁 + 加色；aPhase 属性每粒子相位） */
-export function createSparkleMaterial(options: SparkleMaterialOptions): THREE.ShaderMaterial {
+export const createSparkleMaterial = (options: SparkleMaterialOptions): THREE.ShaderMaterial => {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,

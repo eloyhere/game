@@ -47,12 +47,12 @@ const STRATUS_COUNT = 22;
 const LUNAR_ECLIPSE_ANGLE = 0.09;
 
 /** 天 → 纳秒（周期精确到纳秒存储） */
-function nanosecondsFromDays(days: number): bigint {
+const nanosecondsFromDays = (days: number): bigint => {
   return BigInt(Math.round(days * 86400 * 1e9));
 }
 
 /** 相位偏移（弧度）→ 周期内纳秒偏移（非负归一化） */
-function nanosecondsFromRadians(periodNanoseconds: bigint, radians: number): bigint {
+const nanosecondsFromRadians = (periodNanoseconds: bigint, radians: number): bigint => {
   const offset = BigInt(Math.round((radians / TWO_PI) * Number(periodNanoseconds)));
   return ((offset % periodNanoseconds) + periodNanoseconds) % periodNanoseconds;
 }
@@ -143,12 +143,12 @@ const PERIHELION_DEGREES: Record<string, number> = {
 };
 
 /** 中心差速度因子：2e·sinM（周期 P，相位 M₀ = λ₀ − ϖ）+ 1.25e²·sin2M（周期 P/2，相位 2M₀） */
-function centerDifferenceFactors(definition: {
+const centerDifferenceFactors = (definition: {
   id: string;
   orbitalPeriodNanoseconds: bigint;
   meanLongitudeRadians: number;
   eccentricity: number;
-}): OrbitalSpeedFactor[] {
+}): OrbitalSpeedFactor[] => {
   const perihelion = PERIHELION_DEGREES[definition.id] * DEGREES_TO_RADIANS;
   const meanAnomalyRadians = ((definition.meanLongitudeRadians - perihelion) % TWO_PI + TWO_PI) % TWO_PI;
   // 水星近日点进动（5600″/世纪 → 22.57 万年一周）：中心差主项频率 = n − n_aps

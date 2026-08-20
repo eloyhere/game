@@ -64,7 +64,7 @@ export class SettingsStore {
       masterVolume: 0.8,
       melodyEnabled: true,
       panels: { epicycle: true, spectrum: true, spectrogram: true, mellin: true, poles: true },
-      epicycles: undefined,
+      epicycles: (void 0),
     };
   }
 

@@ -24,10 +24,10 @@ export class Timestamp {
   constructor(day: bigint, nano: bigint);
   constructor(totalNanoseconds: bigint);
   constructor(day?: bigint, nano?: bigint) {
-    if (day === undefined) {
+    if (day === (void 0)) {
       day = INITIAL_DAY;
       nano = NANOS_PER_DAY / 2n;
-    } else if (nano === undefined) {
+    } else if (nano === (void 0)) {
       // 单参重载 = 总纳秒
       nano = ((day % NANOS_PER_DAY) + NANOS_PER_DAY) % NANOS_PER_DAY;
       day = day / NANOS_PER_DAY;
@@ -94,7 +94,7 @@ export class Timestamp {
 }
 
 /** 从总纳秒构造 Timestamp */
-export function createTimestampFromNanoseconds(nanoseconds: bigint): Timestamp {
+export const createTimestampFromNanoseconds = (nanoseconds: bigint): Timestamp => {
   return new Timestamp(nanoseconds / NANOS_PER_DAY, nanoseconds % NANOS_PER_DAY);
 }
 

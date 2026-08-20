@@ -15,7 +15,7 @@
 import { Complex } from './epicycle';
 
 /** 经纬度复数 → 新的复变函数（时间 → 纬度压缩复时间） */
-export function createEarthTimeFunction(location: Complex): (timeHours: number) => Complex {
+export const createEarthTimeFunction = (location: Complex): (timeHours: number) => Complex => {
   const latitudeRadians = location.imaginary;
   const longitudeDegrees = location.real;
   if (Math.abs(latitudeRadians) >= Math.PI / 2) {
@@ -31,13 +31,13 @@ export function createEarthTimeFunction(location: Complex): (timeHours: number) 
 }
 
 /** 黎曼球面高度（立体投影逆映射）：正午 +1、午夜 −1；|w|→∞ → −1（等价形式，无分支） */
-export function riemannSunHeight(w: Complex): number {
+export const riemannSunHeight = (w: Complex): number => {
   const magnitudeSquared = w.real * w.real + w.imaginary * w.imaginary;
   return 2 / (1 + magnitudeSquared) - 1;
 }
 
 /** 夜因子：½(1 − tanh(k·height))，解析、平滑、无分支 */
-export function riemannNightFactor(w: Complex, sharpness = 2): number {
+export const riemannNightFactor = (w: Complex, sharpness = 2): number => {
   return 0.5 * (1 - Math.tanh(sharpness * riemannSunHeight(w)));
 }
 
@@ -52,7 +52,7 @@ const OBLIQUITY = 23.44 * (Math.PI / 180);
  *  - 极点 cosφ→0：w_z → ±∞，全年坍缩为奇点 θ_c = ±π（半年定格，节气被偏移到至点）。
  * **经度不进入此算子**——经度只作为时差偏移进入日算子 createEarthTimeFunction（λ/15 小时）。
  */
-export function createSeasonalFunction(location: Complex): (thetaRadians: number) => Complex {
+export const createSeasonalFunction = (location: Complex): (thetaRadians: number) => Complex => {
   const latitudeRadians = location.imaginary;
   if (Math.abs(latitudeRadians) >= Math.PI / 2) {
     return (): Complex => new Complex(Infinity, 0);
@@ -64,12 +64,12 @@ export function createSeasonalFunction(location: Complex): (thetaRadians: number
 }
 
 /** 太阳赤纬（黄赤交角投影）：δ(θ) = arcsin(sin ε · sin θ) */
-export function solarDeclination(thetaRadians: number): number {
+export const solarDeclination = (thetaRadians: number): number => {
   return Math.asin(Math.sin(OBLIQUITY) * Math.sin(thetaRadians));
 }
 
 /** 季节强度：Q(z,θ) = tanh(sinθ·cosφ / √(1+|tan(θ/2)|²))；极点 cosφ→0 → Q→0（半年昼/半年夜） */
-export function riemannSeasonStrength(location: Complex, thetaRadians: number): number {
+export const riemannSeasonStrength = (location: Complex, thetaRadians: number): number => {
   const latitudeRadians = location.imaginary;
   const cosineLatitude = Math.cos(latitudeRadians);
   const halfTangent = Math.tan(thetaRadians / 2);

@@ -108,20 +108,20 @@ settings.subscribe((data) => {
 const input: InputState = { forward: 0, right: 0, run: false, jump: false };
 const keys = new Set<string>();
 
-function syncCursor(): void {
+const syncCursor = (): void => {
   pipeline.canvas.style.cursor =
     document.pointerLockElement === pipeline.canvas || anyPanelOpen() ? 'default' : 'none';
-}
+};
 
 const resumeHint = document.querySelector<HTMLDivElement>('#resume-hint')!;
 const startOverlay = document.querySelector<HTMLDivElement>('#overlay')!;
 let hasEntered = false;
-function updateResumeHint(): void {
+const updateResumeHint = (): void => {
   resumeHint.classList.toggle(
     'hidden',
     !(!document.pointerLockElement && !anyPanelOpen() && hasEntered),
   );
-}
+};
 startOverlay.addEventListener('click', () => pipeline.canvas.requestPointerLock());
 
 window.addEventListener('keydown', (event) => {
@@ -160,13 +160,13 @@ document.addEventListener('pointerlockchange', () => {
   syncCursor();
 });
 
-function bindCanvasClick(canvas: HTMLCanvasElement): void {
+const bindCanvasClick = (canvas: HTMLCanvasElement): void => {
   canvas.addEventListener('click', () => {
     if (document.pointerLockElement !== canvas && !anyPanelOpen()) {
       canvas.requestPointerLock();
     }
   });
-}
+};
 bindCanvasClick(pipeline.canvas);
 
 document.addEventListener('fullscreenchange', () => {
@@ -174,7 +174,7 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 let lastTimestamp = performance.now();
-function frame(timestamp: number): void {
+const frame = (timestamp: number): void => {
   requestAnimationFrame(frame);
   const deltaTime = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
   lastTimestamp = timestamp;
@@ -197,7 +197,7 @@ function frame(timestamp: number): void {
 }
 
 /** 组装仪表盘数据（时间栏 + 天干概率 + 时间戳） */
-function updateOverlay(deltaTime: number): void {
+const updateOverlay = (deltaTime: number): void => {
   const chrono = world.calendar.chronoDate(clock.timestamp);
   const lunar = world.calendar.lunarDate(clock.timestamp);
   const ganzhi = world.calendar.ganzhi(clock.timestamp);
@@ -217,7 +217,7 @@ function updateOverlay(deltaTime: number): void {
 }
 
 /** 设置面板显示快照（滑杆/单选/复选/暂停图标/时刻文本） */
-function buildSnapshot(): SettingsSnapshot {
+const buildSnapshot = (): SettingsSnapshot => {
   const ganzhi = world.calendar.ganzhi(clock.timestamp);
   return {
     resolution: settings.data.resolution,

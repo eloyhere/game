@@ -260,7 +260,7 @@ export class Waveform {
   }
 }
 
-export function createWaveformFromJSON(json: WaveformJSON | null | undefined): Waveform {
+export const createWaveformFromJSON = (json: WaveformJSON | null | undefined): Waveform => {
   if (!json || !Array.isArray(json.layers)) return new Waveform();
   const layers = json.layers.map((layer) => new Epicycle(layer.frequency, layer.amplitude, layer.phase));
   const drift = json.drift
@@ -270,7 +270,7 @@ export function createWaveformFromJSON(json: WaveformJSON | null | undefined): W
 }
 
 /** 单位冲激的有限近似：全谐波系数 1、相位 0。与它卷积 + delay 即纯时延算子。 */
-export function createImpulseWaveform(): Waveform {
+export const createImpulseWaveform = (): Waveform => {
   const waveform = new Waveform();
   for (let harmonic = 0; harmonic <= MAX_HARMONIC; harmonic++) {
     waveform.addEpicycle(new Epicycle(harmonic, 1, 0));

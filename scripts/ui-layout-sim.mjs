@@ -18,7 +18,7 @@ const TOP_RENDER_ORDER = PANEL_RENDER_ORDER + 40;   // 50
 const POPUP_RENDER_ORDER = PANEL_RENDER_ORDER + 50; // 60
 
 let failures = 0;
-function assert(condition, message) {
+const assert = (condition, message) => {
   console.log(`${condition ? 'PASS' : 'FAIL'}  ${message}`);
   if (!condition) failures++;
 }
@@ -31,7 +31,7 @@ panelGroup.renderOrder = PANEL_RENDER_ORDER + 2; // settingsPanelGroup
 panelGroup.position.set(WIDTH / 2, HEIGHT / 2, 0);
 scene.add(panelGroup);
 
-function uiMaterial(color) {
+const uiMaterial = (color) => {
   return new THREE.MeshBasicMaterial({ color, transparent: true, depthTest: false, depthWrite: false });
 }
 
@@ -52,7 +52,7 @@ function uiMaterial(color) {
 const interactive = [];
 
 // 滑杆（makeSlider）
-function makeSlider(name, x, y, minimum, maximum, step, value) {
+const makeSlider = (name, x, y, minimum, maximum, step, value) => {
   const trackGroup = new THREE.Group();
   trackGroup.renderOrder = TOP_RENDER_ORDER;
   trackGroup.name = `slider-track:${name}`;
@@ -86,7 +86,7 @@ function makeSlider(name, x, y, minimum, maximum, step, value) {
 }
 
 // 下拉框（makeDropdown）
-function makeDropdown(name, x, y, options) {
+const makeDropdown = (name, x, y, options) => {
   const boxWidth = 150;
   const boxHeight = 26;
   const boxCenterX = x + 90 + boxWidth / 2;
@@ -167,7 +167,7 @@ dropdowns.push(makeDropdown('dayLength', LEFT, -22, ['4 分钟', '12 分钟', '2
 
 // 初始滑杆值 → 滑块位置（setValue）
 let activeSlider = null;
-function setValue(slider, next) {
+const setValue = (slider, next) => {
   const fraction = slider.maximum === slider.minimum
     ? 0.5
     : (next - slider.minimum) / (slider.maximum - slider.minimum);
@@ -191,12 +191,12 @@ scene.updateMatrixWorld(true);
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
-function raycastAt(clientX, clientY, targets) {
+const raycastAt = (clientX, clientY, targets) => {
   pointer.set((clientX / WIDTH) * 2 - 1, -(clientY / HEIGHT) * 2 + 1);
   raycaster.setFromCamera(pointer, camera);
   return raycaster.intersectObjects(targets, true);
 }
-function walkUpForOnClick(object) {
+const walkUpForOnClick = (object) => {
   let current = object;
   while (current) {
     const onClick = current.userData && current.userData.onClick;
@@ -208,7 +208,7 @@ function walkUpForOnClick(object) {
 
 /* ---------- 检查 1：r185 groupOrder 继承 + 透明排序 ---------- */
 
-function collectRenderItems(root) {
+const collectRenderItems = (root) => {
   const items = [];
   const walk = (object, groupOrder) => {
     if (object.visible === false) return;
@@ -219,7 +219,7 @@ function collectRenderItems(root) {
   walk(root, 0);
   return items;
 }
-function reversePainterSortStable(a, b) {
+const reversePainterSortStable = (a, b) => {
   if (a.groupOrder !== b.groupOrder) return a.groupOrder - b.groupOrder;
   if (a.renderOrder !== b.renderOrder) return a.renderOrder - b.renderOrder;
   return 0;

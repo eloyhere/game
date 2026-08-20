@@ -99,13 +99,13 @@ const PALETTE = {
 };
 
 /** 反色/对比色：按背景亮度自动给出可读文字色（浅底 → 深字 #22303e，深底 → 白字 #f0f0f0） */
-function contrastText(background: number): string {
+const contrastText = (background: number): string => {
   const red = (background >> 16) & 0xff;
   const green = (background >> 8) & 0xff;
   const blue = background & 0xff;
   const luminance = 0.299 * red + 0.587 * green + 0.114 * blue;
   return luminance > 160 ? PALETTE.text : '#f0f0f0';
-}
+};
 
 const LUNAR_MONTH_LABELS = [
   '正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '冬月', '腊月',
@@ -819,7 +819,7 @@ export class Overlay {
       optionTexts,
       selectedIndex,
       onChange,
-      setSelected: () => undefined,
+      setSelected: () => (void 0),
     };
     widget.setSelected = (index: number) => {
       widget.selectedIndex = index;

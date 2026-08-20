@@ -64,7 +64,7 @@ export const BIOME_PROFILES: Record<BiomeName, BiomeProfile> = {
 };
 
 /** 群落判定：海拔（高山带）优先于纬度；中纬度少雨（癸·雨概率低）→ 干旱带 */
-export function biomeAt(latitudeDegrees: number, elevation: number, wetness: number): BiomeName {
+export const biomeAt = (latitudeDegrees: number, elevation: number, wetness: number): BiomeName => {
   const absolute = Math.abs(latitudeDegrees);
   if (elevation > 26) return 'Arctic';
   if (absolute > 66) return 'Arctic';
