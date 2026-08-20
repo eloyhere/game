@@ -46,7 +46,8 @@
  * 编码约定：一律使用箭头函数（禁止 function 关键字，避免 this 二义性）；
  * 用 (void 0) 表示 undefined 值（如 a === (void 0)）。
  *
- * 坐标系：世界坐标 = 屏幕像素（相机 top=0/bottom=height，y 向下）；视图内左上角原点。
+ * 坐标系：布局内部用屏幕像素（左上角原点，y 向下）；写入节点时翻转为
+ * OpenGL 世界坐标（相机 top=height，+y 向上），文字/图标/曲线保持正向。
  */
 import * as THREE from 'three';
 import { Text } from 'troika-three-text';
@@ -253,7 +254,7 @@ const createHost = (root: View, options: HostOptions): HostContext => {
   const canvas = options.canvas ?? null;
   const width = options.width ?? (canvas?.clientWidth || 1);
   const height = options.height ?? (canvas?.clientHeight || 1);
-  const camera = options.camera ?? new THREE.OrthographicCamera(0, width, 0, height, 0.1, 40);
+  const camera = options.camera ?? new THREE.OrthographicCamera(0, width, height, 0, 0.1, 40);
   camera.position.z = 10;
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld(true);
@@ -319,7 +320,8 @@ const hitTestHost = (host: HostContext, clientX: number, clientY: number): View 
     if (plane) planes.push(plane);
   }
   if (planes.length === 0) return null;
-  // 相机 top=0/bottom=height：世界坐标 = 屏幕像素（y 向下），NDC y = 1 − 2·clientY/height
+  // 相机 top=height/bottom=0（世界 +y 向上）：NDC y = 1 − 2·clientY/height
+  // （屏幕顶部 NDC +1）；命中平面按世界坐标摆放，两者一致
   pointer.set((clientX / host.width) * 2 - 1, -(clientY / host.height) * 2 + 1);
   raycaster.setFromCamera(pointer, host.camera);
   const hits = raycaster.intersectObjects(planes, false);
@@ -399,8 +401,8 @@ export class View {
     host.height = height;
     host.camera.left = 0;
     host.camera.right = width;
-    host.camera.top = 0;
-    host.camera.bottom = height;
+    host.camera.top = height;
+    host.camera.bottom = 0;
     host.camera.updateProjectionMatrix();
     host.camera.updateMatrixWorld(true);
     host.renderer?.setSize(width, height, false);
@@ -577,14 +579,23 @@ export class View {
     this.node.renderOrder = this.layer;
     const parentCenterX = this.parent ? this.parent.width / 2 : 0;
     const parentCenterY = this.parent ? this.parent.height / 2 : 0;
+    const hostHeight = this.hostCtx?.height ?? 0;
+    // 世界坐标采用 OpenGL 约定（+y 向上，相机 top=height）：写入节点时把
+    // 屏幕坐标（y 向下）翻转为世界坐标；根视图用绝对屏幕中心，子视图用相对中心
     this.node.position.set(
       this.absX + this.width / 2 - (absX + parentCenterX),
-      this.absY + this.height / 2 - (absY + parentCenterY),
+      this.parent
+        ? -((this.absY + this.height / 2) - (absY + parentCenterY))
+        : hostHeight - (this.absY + this.height / 2),
       this.layer * Z_STEP,
     );
-    // 命中平面挂在场景根上（世界坐标 = 屏幕坐标）：隐藏子树不会穿透
+    // 命中平面挂在场景根上（世界坐标 = OpenGL 坐标）：隐藏子树不会穿透
     if (this.hitPlane) {
-      this.hitPlane.position.set(this.absX + this.width / 2, this.absY + this.height / 2, this.layer * Z_STEP);
+      this.hitPlane.position.set(
+        this.absX + this.width / 2,
+        hostHeight - (this.absY + this.height / 2),
+        this.layer * Z_STEP,
+      );
     }
     this.layoutExtras();
     if (this.icon) this.icon.layoutTree(this.absX, this.absY);
@@ -1367,7 +1378,7 @@ export class BackgroundView extends View {
         roundedRectGeometry(Math.max(this.width, 1), Math.max(this.height, 1), radius),
         uiMaterial(shadow.color ?? 0x000000, shadow.opacity ?? 0.12),
       );
-      shadowMesh.position.set(shadow.offsetX ?? 3, shadow.offsetY ?? 3, 0);
+      shadowMesh.position.set(shadow.offsetX ?? 3, -(shadow.offsetY ?? 3), 0);
       shadowMesh.name = 'shadow';
       this.node.add(shadowMesh);
     }
