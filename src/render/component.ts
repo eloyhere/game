@@ -1310,6 +1310,11 @@ export class BackgroundView extends View {
     this.options = options;
   }
 
+  /** 当前背景色（未设置时返回 null —— 即透明背景） */
+  getColor(): string | number | null {
+    return this.options.color ?? null;
+  }
+
   setColor(color: number | string): this {
     this.options.color = color;
     if (this.fillMesh) {
@@ -1579,7 +1584,7 @@ export class ButtonView extends FrameLayout {
     super();
     this.options = options;
     this.backgroundView = new BackgroundView({
-      color: options.background ?? MaterialColors.panel,
+      color: options.background,
       radius: options.radius ?? 6,
       borderWidth: 1,
       borderColor: options.borderColor ?? MaterialColors.borderSolid,
@@ -1587,7 +1592,7 @@ export class ButtonView extends FrameLayout {
     this.foregroundView = new ForegroundView({
       text: options.text,
       icon: options.icon,
-      color: options.foreground ?? MaterialColors.primaryStrong,
+      color: options.foreground,
       fontSize: options.fontSize ?? 13,
     });
     if (options.iconView) this.setIcon(options.iconView);
@@ -1818,8 +1823,8 @@ export class NumberPicker extends LinearLayout {
     this.format = options.format ?? ((value) => String(value));
     this.setOrientation('horizontal');
     this.setGap(6);
-    this.minusButton = new ButtonView({ icon: 'remove' }).setSize(26, 26);
-    this.plusButton = new ButtonView({ icon: 'add' }).setSize(26, 26);
+    this.minusButton = new ButtonView({ icon: 'remove', foreground: MaterialColors.primaryStrong }).setSize(26, 26);
+    this.plusButton = new ButtonView({ icon: 'add', foreground: MaterialColors.primaryStrong }).setSize(26, 26);
     this.valueLabel = new TextView(this.format(this._value), 13, MaterialColors.primaryStrong, 'center').setSize(44, 26);
   }
 
@@ -1857,6 +1862,7 @@ export class SeekView extends FrameLayout {
   private valueText: TextView;
   private _value: number;
   private trackWidth = 130;
+  private trackOffset = 90;
 
   onChange: ((value: number) => void) | null = null;
   format: (value: number) => string;
@@ -1873,6 +1879,8 @@ export class SeekView extends FrameLayout {
       value?: number;
       format?: (value: number) => string;
       trackWidth?: number;
+      /** 轨道相对视图左缘的偏移（默认 90，给前置 icon/标签留位；标签在外部时可设 0） */
+      trackOffset?: number;
     } = {},
   ) {
     super();
@@ -1881,6 +1889,7 @@ export class SeekView extends FrameLayout {
     this.step = options.step ?? 0.01;
     this._value = options.value ?? this.minimum;
     this.trackWidth = options.trackWidth ?? 130;
+    this.trackOffset = options.trackOffset ?? 90;
     this.format = options.format ?? ((value) => String(value));
     this.thumbBorder = new THREE.Mesh(new THREE.PlaneGeometry(28, 34), uiMaterial(0xffffff));
     this.thumb = new THREE.Mesh(new THREE.PlaneGeometry(22, 28), uiMaterial(MaterialColors.primary));
@@ -1901,7 +1910,7 @@ export class SeekView extends FrameLayout {
 
   override measure(): Size {
     const leading = this.icon ? this.icon.measure().width + 8 : 0;
-    return { width: this.width || leading + 90 + this.trackWidth + 60, height: this.height || 34 };
+    return { width: this.width || leading + this.trackOffset + this.trackWidth + 60, height: this.height || 34 };
   }
 
   protected override build(host: HostContext): void {
@@ -1920,7 +1929,7 @@ export class SeekView extends FrameLayout {
       onDragStart: () => {},
       onDragMove: (_dx, _dy, clientX) => {
         const leading = this.icon ? this.icon.width + 8 : 0;
-        const trackStart = this.absX + leading + 90;
+        const trackStart = this.absX + leading + this.trackOffset;
         const fraction = Math.min(1, Math.max(0, (clientX - trackStart) / this.trackWidth));
         let value = this.minimum + fraction * (this.maximum - this.minimum);
         value = this.minimum + Math.round((value - this.minimum) / this.step) * this.step;
@@ -1946,9 +1955,9 @@ export class SeekView extends FrameLayout {
   protected override layoutChildren(): void {
     super.layoutChildren();
     const leading = this.icon ? this.icon.width + 8 : 0;
-    this.trackGroup.position.set(leading + 90 + this.trackWidth / 2, 0, 0);
+    this.trackGroup.position.set(leading + this.trackOffset + this.trackWidth / 2, 0, 0);
     this.valueText.setSize(56, 14);
-    this.valueText.setPosition(leading + 90 + this.trackWidth + 10, (this.height - 14) / 2);
+    this.valueText.setPosition(leading + this.trackOffset + this.trackWidth + 10, (this.height - 14) / 2);
   }
 }
 
@@ -1962,7 +1971,7 @@ export class CardView extends FrameLayout {
   constructor(options: { radius?: number; color?: number | string; elevation?: number } = {}) {
     super();
     this.backgroundView = new BackgroundView({
-      color: options.color ?? MaterialColors.panel,
+      color: options.color,
       radius: options.radius ?? 10,
       borderWidth: 1,
       borderColor: MaterialColors.borderSolid,
@@ -2652,7 +2661,7 @@ export class CellView extends FrameLayout {
     super();
     this.label = new TextView(text, 12, options.color ?? MaterialColors.text);
     if (options.border !== false) {
-      const bg = new BackgroundView({ color: options.background ?? MaterialColors.panel, borderWidth: 1, borderColor: MaterialColors.borderSolid });
+      const bg = new BackgroundView({ color: options.background, borderWidth: 1, borderColor: MaterialColors.borderSolid });
       this.addView(bg);
       this.matchParent(bg);
     }
@@ -2941,6 +2950,108 @@ export class ViewPager extends FrameLayout {
       this.settling = false;
     }
     this.requestLayout();
+  }
+}
+
+/* ================= ContrastView（上层元素对比色） ================= */
+
+export interface ContrastViewOptions {
+  /** 是否绘制背景（默认 true）；绘制时颜色 = 上层元素的对比色 */
+  background?: boolean;
+  /** 内部文字（颜色 = 对比色） */
+  text?: string;
+  /** 内部前景图标（颜色 = 对比色） */
+  icon?: string;
+  fontSize?: number;
+  radius?: number;
+  /** 对比倍率：effective = 0.5 + (luma − 0.5) × ratio（默认 1） */
+  ratio?: number;
+}
+
+/** 背景（如果设置）、内部文字、前景（如果设置）都取上层元素的对比色 */
+export class ContrastView extends FrameLayout {
+  private backgroundView: BackgroundView | null = null;
+  private textView: TextView | null = null;
+  private iconView: IconView | null = null;
+  private options: ContrastViewOptions;
+  private ratio: number;
+  private radius: number;
+
+  constructor(options: ContrastViewOptions = {}) {
+    super();
+    this.options = options;
+    this.ratio = options.ratio ?? 1;
+    this.radius = options.radius ?? 0;
+  }
+
+  setRatio(ratio: number): this {
+    this.ratio = ratio;
+    this.applyContrast();
+    return this;
+  }
+
+  /** 向上找最近的有色背景（默认白面板） */
+  private underlyingColor(): number {
+    let current: View | null = this.parent;
+    while (current) {
+      if (current instanceof BackgroundView) {
+        const color = current.getColor();
+        if (color !== null) return typeof color === 'string' ? new THREE.Color(color).getHex() : color;
+      }
+      current = current.parent;
+    }
+    return MaterialColors.panel as number;
+  }
+
+  /** 上层元素的对比色（ratio 调整对比倍率） */
+  contrastColor(): number {
+    const base = this.underlyingColor();
+    const luminance = ((base >> 16) & 0xff) * 0.299 + ((base >> 8) & 0xff) * 0.587 + (base & 0xff) * 0.114;
+    const effective = 0.5 + (luminance / 255 - 0.5) * this.ratio;
+    return effective > 0.5 ? 0x22303e : 0xf5f5f5;
+  }
+
+  applyContrast(): void {
+    const color = this.contrastColor();
+    this.backgroundView?.setColor(color);
+    this.textView?.setColor(colorToCss(color));
+    this.iconView?.setColor(colorToCss(color));
+  }
+
+  protected override build(host: HostContext): void {
+    if (this.options.background !== false) {
+      this.backgroundView = new BackgroundView({ radius: this.radius });
+      this.addView(this.backgroundView);
+      this.matchParent(this.backgroundView);
+    }
+    if (this.options.icon) {
+      this.iconView = new IconView(this.options.icon, 'transparent', 18);
+      this.addView(this.iconView);
+    }
+    if (this.options.text) {
+      this.textView = new TextView(this.options.text, this.options.fontSize ?? 13, 'rgba(0,0,0,0)');
+      this.addView(this.textView);
+    }
+    this.applyContrast();
+    super.build(host);
+  }
+
+  protected override layoutChildren(): void {
+    super.layoutChildren();
+    const gap = 6;
+    if (this.iconView) {
+      const size = this.iconView.measure();
+      this.iconView.setSize(Math.max(size.width, 1), Math.max(size.height, 1));
+      this.iconView.setPosition(10, (this.height - this.iconView.height) / 2);
+    }
+    if (this.textView) {
+      const size = this.textView.measure();
+      this.textView.setSize(Math.max(size.width, 1), Math.max(size.height, 1));
+      const leading = this.iconView ? this.iconView.width + 10 + gap : 10;
+      this.textView.setPosition(leading, (this.height - this.textView.height) / 2);
+    }
+    // 上层颜色可能随层级/布局变化：每次布局重新取对比色
+    this.applyContrast();
   }
 }
 
